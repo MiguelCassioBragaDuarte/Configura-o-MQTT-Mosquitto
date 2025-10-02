@@ -1,0 +1,132 @@
+📄 Documentação: Instalação e Configuração do Broker MQTT Mosquitto (Windows)
+
+O Mosquitto é um broker MQTT leve e de código aberto, ideal para ambientes locais (LAN).
+Este guia cobre a instalação, configuração como serviço e implementação de autenticação (usuário e senha) para garantir a segurança da sua infraestrutura local.
+
+1. Pré-requisitos
+
+Sistema Operacional: Windows (7 ou superior).
+
+Acesso de Administrador: Para instalar o software e gerenciar o serviço.
+
+Conexão de Rede: O broker usará o endereço IP local deste PC.
+
+2. Instalação do Mosquitto
+Passo 1: Download do Instalador
+
+Acesse a página oficial de download do Mosquitto
+.
+
+Baixe o instalador mais recente para a sua arquitetura (ex: mosquitto-x.x.x-install-windows-x64.exe).
+
+Passo 2: Execução e Configuração do Serviço
+
+Execute o arquivo .exe baixado.
+
+Siga o assistente, mantendo as configurações padrão.
+
+Certifique-se de que a opção para instalar o Mosquitto como um Serviço do Windows esteja marcada.
+
+O diretório padrão é:
+
+C:\Program Files\mosquitto
+
+Passo 3: Verificação do Serviço
+
+Pressione Win + R, digite services.msc e pressione Enter.
+
+Localize o serviço Mosquitto Broker.
+
+O Status deve estar Em execução (Running).
+
+3. Configuração de Segurança (Usuário e Senha)
+Passo 4: Criar o Arquivo de Senhas
+
+Use a ferramenta mosquitto_passwd.exe para criar um arquivo criptografado.
+
+Abra o Prompt de Comando (CMD) como Administrador.
+
+Navegue até o diretório de instalação:
+
+cd "C:\Program Files\mosquitto"
+
+
+Crie o arquivo de senhas e adicione o primeiro usuário (exemplo: admin_mqtt):
+
+mosquitto_passwd -c passwd admin_mqtt
+
+
+⚠️ O parâmetro -c é usado somente na primeira vez para criar o arquivo.
+
+Para adicionar novos usuários, use o comando sem o -c:
+
+mosquitto_passwd passwd outro_dispositivo
+
+Passo 5: Habilitar a Autenticação no Broker
+
+Abra o arquivo mosquitto.conf no diretório de instalação:
+
+C:\Program Files\mosquitto\mosquitto.conf
+
+
+Adicione as linhas abaixo ao final do arquivo:
+
+# Desabilita conexões anônimas
+allow_anonymous false
+
+# Caminho para o arquivo de senhas
+password_file C:\Program Files\mosquitto\passwd
+
+
+Salve e feche o arquivo.
+
+Passo 6: Reiniciar o Serviço do Broker
+
+Após alterações, reinicie o serviço para aplicar a configuração:
+
+net stop mosquitto
+net start mosquitto
+
+4. Conectividade de Rede e Firewall
+Passo 7: Descobrir o Endereço IP Local
+
+Execute no CMD:
+
+ipconfig
+
+
+Localize o campo Endereço IPv4 (ex: 192.168.1.50).
+
+Passo 8: Abrir a Porta no Firewall do Windows
+
+Abra Firewall do Windows com Segurança Avançada.
+
+Vá em Regras de Entrada → Nova Regra....
+
+Selecione Porta → Avançar.
+
+Escolha TCP e insira a porta 1883.
+
+Selecione Permitir a conexão.
+
+Marque os perfis necessários e clique em Avançar.
+
+Nomeie a regra (ex: MQTT Broker 1883) e clique em Concluir.
+
+Passo 9: Teste de Conectividade
+
+Teste uma publicação no tópico test/status:
+
+mosquitto_pub -h 192.168.1.50 -t "test/status" -m "ONLINE" -u "admin_mqtt" -P "sua_senha"
+
+5. Observações e Dificuldades Comuns
+Problema	Causa Provável	Solução
+Cliente não conecta (Erro de Conexão/Timeout)	Porta 1883 bloqueada pelo Firewall	Repita o Passo 8 e verifique se a porta está liberada
+Cliente conecta, mas é desconectado	Usuário/Senha incorretos	Verifique allow_anonymous false no mosquitto.conf e confira credenciais
+mosquitto_passwd não encontrado	CMD não está no diretório correto	Execute cd "C:\Program Files\mosquitto" antes do comando
+Clientes anônimos ainda conectam	Serviço não reiniciado	Execute net stop mosquitto e net start mosquitto após alterar o mosquitto.conf
+6. Observações Adicionais
+
+🔄 Reinício Necessário: Alterações no mosquitto.conf só funcionam após reiniciar o serviço.
+
+🌐 IP Fixo: Configure um IP Estático para o servidor Windows, evitando falhas de conexão quando o IP mudar.
